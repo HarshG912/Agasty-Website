@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.autodoc.studio",
+      "sha256_cert_fingerprints": [
+        "9F:BE:0B:18:E2:27:79:1E:41:97:35:FF:77:A8:24:77:6E:8B:C8:39:DD:61:BB:38:69:5B:B4:CF:BC:91:B1:E9"
+      ]
+    }
+  }
+]
