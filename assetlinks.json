@@ -1,11 +1,16 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.autodoc.studio",
       "sha256_cert_fingerprints": [
-        "9F:BE:0B:18:E2:27:79:1E:41:97:35:FF:77:A8:24:77:6E:8B:C8:39:DD:61:BB:38:69:5B:B4:CF:BC:91:B1:E9"
+        "9F:BE:0B:18:E2:27:79:1E:41:97:35:FF:77:A8:24:77:6E:8B:C8:39:DD:61:BB:38:69:5B:B4:CF:BC:91:B1:E9",
+        "7D:67:02:C2:75:60:F7:30:1F:51:B1:1D:E0:2B:F5:8C:BB:5E:55:99:BC:44:FB:02:88:BF:E1:BB:E6:95:27:8C",
+        "8A:4E:0D:8B:37:44:81:3E:BD:A9:56:32:D6:D8:80:46:45:22:CA:6E:76:B0:C1:93:16:E7:C6:D7:89:54:72:CD",
+        "5D:6B:9F:9A:79:88:6D:8D:0B:73:41:05:A4:F8:6B:FB:BE:8E:EC:ED:F0:AB:07:77:B9:3D:08:A4:7C:CF:04:AE"
       ]
     }
   }
