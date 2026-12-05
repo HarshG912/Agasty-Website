@@ -127,186 +127,264 @@ function initParticleCanvas() {
 }
 
 /* ----------------------------------------------------
-   2. Interactive Deflection Physics Simulator (Deflection App Demo)
+   2. Interactive OHE Mast Deflection & Photo Overlay Demo
    ---------------------------------------------------- */
 function initDeflectionSimulator() {
-    const canvas = document.getElementById('beamCanvas');
-    const loadSlider = document.getElementById('loadSlider');
-    const spanSlider = document.getElementById('spanSlider');
+    const canvas = document.getElementById('oheCanvas');
+    const heightSlider = document.getElementById('mastHeightSlider');
+    const angleSlider = document.getElementById('mastAngleSlider');
+    const heightDisplay = document.getElementById('mastHeightDisplay');
+    const angleDisplay = document.getElementById('mastAngleDisplay');
     const liveDeflectionValue = document.getElementById('liveDeflectionValue');
-    const liveFrequencyValue = document.getElementById('liveFrequencyValue');
-    const liveGyroValue = document.getElementById('liveGyroValue');
-    const liveStressValue = document.getElementById('liveStressValue');
+    const liveAngleValue = document.getElementById('liveAngleValue');
+    const liveDirectionValue = document.getElementById('liveDirectionValue');
 
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
-    let load = loadSlider ? parseFloat(loadSlider.value) : 15; // kN
-    let span = spanSlider ? parseFloat(spanSlider.value) : 12; // meters
-    let time = 0;
-    let mouseHover = false;
-    let hoverX = 0;
+    let mastHeightM = heightSlider ? parseFloat(heightSlider.value) : 6.5;
+    let tiltDeg = angleSlider ? parseFloat(angleSlider.value) : 0.45;
+    let isDragging = false;
 
-    canvas.addEventListener('mousemove', (e) => {
+    const baseX = 270;
+    const railY = 248;
+
+    function updateReadouts() {
+        const absAngle = Math.abs(tiltDeg);
+        // Exact formula from SensorDeflectionActivity & PhotoDeflectionActivity:
+        // deflection (mm) = height (m) * 1000.0 * tan(radians(angle))
+        const deflectionMm = (mastHeightM * 1000.0) * Math.tan((absAngle * Math.PI) / 180.0);
+
+        if (heightDisplay) heightDisplay.textContent = `${mastHeightM.toFixed(1)} m`;
+        if (angleDisplay) {
+            const sign = tiltDeg > 0.005 ? '+' : '';
+            angleDisplay.textContent = `${sign}${tiltDeg.toFixed(2)}°`;
+        }
+        if (liveDeflectionValue) liveDeflectionValue.textContent = `${deflectionMm.toFixed(2)} mm`;
+        if (liveAngleValue) liveAngleValue.textContent = `${absAngle.toFixed(2)}°`;
+        if (liveDirectionValue) {
+            if (absAngle < 0.03) {
+                liveDirectionValue.textContent = 'True Plumb (Vertical)';
+                liveDirectionValue.className = 'text-xl font-black text-emerald-400';
+            } else if (tiltDeg > 0) {
+                liveDirectionValue.textContent = 'Track-Side Lean';
+                liveDirectionValue.className = 'text-xl font-black text-amber-400';
+            } else {
+                liveDirectionValue.textContent = 'Field-Side Lean';
+                liveDirectionValue.className = 'text-xl font-black text-cyan-400';
+            }
+        }
+    }
+
+    function updateTiltFromPointer(clientX) {
         const rect = canvas.getBoundingClientRect();
-        hoverX = e.clientX - rect.left;
-        mouseHover = true;
-    });
+        const scaleX = canvas.width / rect.width;
+        const canvasX = (clientX - rect.left) * scaleX;
+        // Map horizontal offset from mast base to -2.50° .. +2.50°
+        const rawAngle = ((canvasX - baseX) / 110) * 2.5;
+        tiltDeg = Math.max(-2.5, Math.min(2.5, Math.round(rawAngle * 20) / 20));
+        if (angleSlider) angleSlider.value = tiltDeg.toFixed(2);
+        updateReadouts();
+        draw();
+    }
 
-    canvas.addEventListener('mouseleave', () => {
-        mouseHover = false;
+    canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        canvas.setPointerCapture(e.pointerId);
+        updateTiltFromPointer(e.clientX);
     });
+    canvas.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        updateTiltFromPointer(e.clientX);
+    });
+    canvas.addEventListener('pointerup', () => { isDragging = false; });
+    canvas.addEventListener('pointercancel', () => { isDragging = false; });
 
-    if (loadSlider) {
-        loadSlider.addEventListener('input', (e) => {
-            load = parseFloat(e.target.value);
-            document.getElementById('loadDisplay').textContent = `${load} kN`;
+    if (heightSlider) {
+        heightSlider.addEventListener('input', (e) => {
+            mastHeightM = parseFloat(e.target.value);
+            updateReadouts();
+            draw();
         });
     }
 
-    if (spanSlider) {
-        spanSlider.addEventListener('input', (e) => {
-            span = parseFloat(e.target.value);
-            document.getElementById('spanDisplay').textContent = `${span} m`;
+    if (angleSlider) {
+        angleSlider.addEventListener('input', (e) => {
+            tiltDeg = parseFloat(e.target.value);
+            updateReadouts();
+            draw();
         });
     }
 
-    function render() {
+    function draw() {
         const w = canvas.width;
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        time += 0.04;
-
-        // Cantilever / Simple Support Beam Simulation
-        const startX = 60;
-        const endX = w - 60;
-        const beamY = h / 2 - 10;
-        const beamLength = endX - startX;
-
-        // Calculate maximum physical deflection: y = (P * L^3) / (48 * E * I)
-        // Scaled visually for UI engagement
-        const baseDeflection = (load * Math.pow(span, 1.4)) * 0.06;
-        const vibration = Math.sin(time * 3.5) * (load * 0.12);
-        const currentDeflectionMM = (baseDeflection * 0.35 + Math.abs(vibration) * 0.05).toFixed(2);
-        const naturalFreqHZ = (28.4 / Math.sqrt(Math.max(span, 1))).toFixed(1);
-        const simulatedGyro = (Math.sin(time * 4) * 0.042 * (load / 10)).toFixed(4);
-        const simulatedStress = ((load * span * 2.8) / 10).toFixed(1);
-
-        // Update live metrics on dashboard
-        if (liveDeflectionValue) liveDeflectionValue.textContent = `${currentDeflectionMM} mm`;
-        if (liveFrequencyValue) liveFrequencyValue.textContent = `${naturalFreqHZ} Hz`;
-        if (liveGyroValue) liveGyroValue.textContent = `±${simulatedGyro}°/s`;
-        if (liveStressValue) liveStressValue.textContent = `${simulatedStress} MPa`;
-
-        // Draw Grid Lines
+        // Background engineering grid
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
         ctx.lineWidth = 1;
-        for (let x = 0; x < w; x += 30) {
+        for (let x = 0; x < w; x += 28) {
             ctx.beginPath();
             ctx.moveTo(x, 0);
             ctx.lineTo(x, h);
             ctx.stroke();
         }
-        for (let y = 0; y < h; y += 30) {
+        for (let y = 0; y < h; y += 28) {
             ctx.beginPath();
             ctx.moveTo(0, y);
             ctx.lineTo(w, y);
             ctx.stroke();
         }
 
-        // Draw Supports
-        // Left Pin Support (Triangle)
-        ctx.fillStyle = '#3b82f6';
+        // Ground / Ballast & Rail Level (0.00 m)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillRect(0, railY, w, h - railY);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(startX, beamY + 12);
-        ctx.lineTo(startX - 14, beamY + 36);
-        ctx.lineTo(startX + 14, beamY + 36);
-        ctx.closePath();
-        ctx.fill();
-
-        // Right Roller Support (Circles)
-        ctx.fillStyle = '#8b5cf6';
-        ctx.beginPath();
-        ctx.arc(endX - 7, beamY + 24, 7, 0, Math.PI * 2);
-        ctx.arc(endX + 7, beamY + 24, 7, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Neutral Baseline (Dashed)
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(startX, beamY + 6);
-        ctx.lineTo(endX, beamY + 6);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Deflected Beam Curve
-        ctx.beginPath();
-        ctx.lineWidth = 12;
-        ctx.lineCap = 'round';
-
-        // Gradient for beam indicating strain
-        const beamGradient = ctx.createLinearGradient(startX, beamY, endX, beamY);
-        beamGradient.addColorStop(0, '#3b82f6');
-        beamGradient.addColorStop(0.5, '#ec4899');
-        beamGradient.addColorStop(1, '#8b5cf6');
-        ctx.strokeStyle = beamGradient;
-
-        const points = [];
-        const segments = 40;
-        for (let i = 0; i <= segments; i++) {
-            const t = i / segments;
-            const x = startX + t * beamLength;
-            // Elastic deflection curve for simply supported beam: y(x) = (P*x / 48EI) * (3L^2 - 4x^2)
-            const curve = 4 * t * (1 - t);
-            const dynamicDrop = (baseDeflection + vibration) * curve;
-            const y = beamY + dynamicDrop;
-            points.push({ x, y });
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-        }
+        ctx.moveTo(24, railY);
+        ctx.lineTo(w - 24, railY);
         ctx.stroke();
 
-        // Load Indicator Arrow at Center (or mouse if hovering)
-        const loadPointT = mouseHover && hoverX >= startX && hoverX <= endX ? (hoverX - startX) / beamLength : 0.5;
-        const loadPointX = startX + loadPointT * beamLength;
-        const loadPointY = beamY + (baseDeflection + vibration) * (4 * loadPointT * (1 - loadPointT));
-
-        // Pulsing load arrow
-        ctx.fillStyle = '#f43f5e';
-        ctx.strokeStyle = '#f43f5e';
-        ctx.lineWidth = 3;
-
-        // Arrow line
-        ctx.beginPath();
-        ctx.moveTo(loadPointX, loadPointY - 45);
-        ctx.lineTo(loadPointX, loadPointY - 4);
-        ctx.stroke();
-
-        // Arrow head
-        ctx.beginPath();
-        ctx.moveTo(loadPointX - 8, loadPointY - 14);
-        ctx.lineTo(loadPointX, loadPointY);
-        ctx.lineTo(loadPointX + 8, loadPointY - 14);
-        ctx.closePath();
-        ctx.fill();
-
-        // Sensor Tag at max deflection
-        ctx.fillStyle = '#10b981';
-        ctx.beginPath();
-        ctx.arc(loadPointX, loadPointY, 6, 0, Math.PI * 2);
-        ctx.fill();
+        // Railway Track Cross-Section (Track side is to the right of mast: +tilt = toward track)
+        const trackCenterX = 485;
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(trackCenterX - 65, railY - 6, 130, 6); // sleeper
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(trackCenterX - 42, railY - 14, 8, 8); // left rail
+        ctx.fillRect(trackCenterX + 34, railY - 14, 8, 8); // right rail
 
         ctx.font = '10px JetBrains Mono, monospace';
-        ctx.fillStyle = '#67e8f9';
-        ctx.fillText(`SENSOR_01: -${currentDeflectionMM}mm`, loadPointX - 45, loadPointY + 28);
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('RAIL LEVEL (0.00 m)', 32, railY + 22);
+        ctx.fillText('25kV TRACK', trackCenterX - 32, railY + 22);
 
-        requestAnimationFrame(render);
+        // Foundation / Muffing block at Mast Base
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(baseX - 18, railY - 16, 36, 20);
+        ctx.strokeRect(baseX - 18, railY - 16, 36, 20);
+
+        // Map mast height (4m..12m) to canvas pixel height (115px..205px)
+        const mastPxHeight = 115 + ((mastHeightM - 4.0) / 8.0) * 90;
+        const topRefY = railY - mastPxHeight;
+
+        // Visual exaggeration factor (10x) so sub-degree OHE tilts (0.45° - 2.5°) are clearly visible
+        const visualRad = (tiltDeg * 8.0 * Math.PI) / 180.0;
+        const topX = baseX + Math.sin(visualRad) * mastPxHeight;
+        const topY = railY - Math.cos(visualRad) * mastPxHeight;
+
+        // True Vertical GREEN dashed reference line (matches DrawingOverlayView.java #4CAF50)
+        ctx.save();
+        ctx.setLineDash([8, 5]);
+        ctx.strokeStyle = '#4CAF50';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(baseX, railY);
+        ctx.lineTo(baseX, Math.max(18, topRefY - 22));
+        ctx.stroke();
+        ctx.restore();
+
+        // Steel Mast Body (subtle flange backing)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ctx.moveTo(baseX, railY - 12);
+        ctx.lineTo(topX, topY);
+        ctx.stroke();
+
+        // Mast Cantilever & Contact Wire on Track Side
+        const bracketY = topY + mastPxHeight * 0.18;
+        const bracketX = baseX + (topX - baseX) * 0.82;
+        const wireX = trackCenterX;
+        const wireY = bracketY + 26;
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(bracketX, bracketY);
+        ctx.lineTo(wireX + 18, bracketY - 6); // stay tube
+        ctx.moveTo(bracketX, bracketY + 28);
+        ctx.lineTo(wireX, wireY); // bracket tube
+        ctx.stroke();
+
+        // Contact & Catenary Wire markers
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(wireX, wireY, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillText('CONTACT WIRE', wireX - 38, wireY + 18);
+
+        // Solid RED Mast Axis Line (matches DrawingOverlayView.java #F44336)
+        ctx.strokeStyle = '#F44336';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(baseX, railY);
+        ctx.lineTo(topX, topY);
+        ctx.stroke();
+
+        // Deflection Offset Horizontal Arrow at Mast Top
+        if (Math.abs(topX - baseX) > 3) {
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(baseX, topY);
+            ctx.lineTo(topX, topY);
+            ctx.stroke();
+        }
+
+        // YELLOW Angle Arc at Base (matches DrawingOverlayView.java #FFFF00)
+        if (Math.abs(tiltDeg) >= 0.05) {
+            const arcRadius = 56;
+            const startAngle = -Math.PI / 2;
+            const endAngle = startAngle + visualRad;
+            ctx.strokeStyle = '#FFFF00';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(baseX, railY, arcRadius, Math.min(startAngle, endAngle), Math.max(startAngle, endAngle));
+            ctx.stroke();
+
+            ctx.font = 'bold 12px JetBrains Mono, monospace';
+            ctx.fillStyle = '#FFFF00';
+            const labelOffsetX = tiltDeg >= 0 ? 18 : -78;
+            ctx.fillText(`θ = ${Math.abs(tiltDeg).toFixed(2)}°`, baseX + labelOffsetX, railY - 64);
+        }
+
+        // Base & Top Reference Points (Photo Overlay markers)
+        [
+            { x: baseX, y: railY, label: 'BASE' },
+            { x: topX, y: topY, label: 'TOP' }
+        ].forEach((pt) => {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#F44336';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+        });
+
+        // Labels
+        const deflectionMm = (mastHeightM * 1000.0) * Math.tan((Math.abs(tiltDeg) * Math.PI) / 180.0);
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.fillStyle = '#4CAF50';
+        ctx.fillText('TRUE VERTICAL', baseX - 96, Math.max(26, topRefY - 12));
+
+        ctx.fillStyle = '#67e8f9';
+        ctx.fillText(`Δ = ${deflectionMm.toFixed(2)} mm`, topX + 12, topY + 4);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`H = ${mastHeightM.toFixed(1)} m`, 32, 30);
     }
 
-    render();
+    updateReadouts();
+    draw();
 }
 
 /* ----------------------------------------------------

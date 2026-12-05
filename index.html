@@ -125,9 +125,9 @@
                 <a href="#capabilities" class="hover:text-blue-400 transition-colors whitespace-nowrap">Capabilities</a>
                 <a href="#portfolio" class="hover:text-blue-400 transition-colors whitespace-nowrap">Portfolio</a>
                 <a href="#simulator" class="hover:text-blue-400 transition-colors flex items-center gap-1.5 whitespace-nowrap">
-                    <span>Live Simulator</span>
+                    <span>OHE Mast Demo</span>
                     <span
-                        class="px-1.5 py-0.5 text-[10px] bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded font-mono">NEW</span>
+                        class="px-1.5 py-0.5 text-[10px] bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded font-mono">LIVE</span>
                 </a>
                 <a href="#estimator" class="hover:text-blue-400 transition-colors whitespace-nowrap">Estimator</a>
                 <a href="#contact" class="hover:text-blue-400 transition-colors whitespace-nowrap">Contact</a>
@@ -175,8 +175,8 @@
             <nav class="flex flex-col space-y-6 text-lg font-semibold text-slate-200">
                 <a href="#capabilities" class="mobile-nav-link hover:text-blue-400 transition-colors">Capabilities</a>
                 <a href="#portfolio" class="mobile-nav-link hover:text-blue-400 transition-colors">Portfolio</a>
-                <a href="#simulator" class="mobile-nav-link hover:text-blue-400 transition-colors">Deflection
-                    Simulator</a>
+                <a href="#simulator" class="mobile-nav-link hover:text-blue-400 transition-colors">OHE Mast
+                    Demo</a>
                 <a href="#estimator" class="mobile-nav-link hover:text-blue-400 transition-colors">Project Estimator</a>
                 <a href="#contact" class="mobile-nav-link hover:text-blue-400 transition-colors">Contact & Inquiries</a>
             </nav>
@@ -235,7 +235,7 @@
                         <a href="#simulator"
                             class="w-full sm:w-auto px-8 py-4 border border-slate-700/80 rounded-2xl font-bold text-base hover:bg-slate-900/80 hover:border-slate-500 transition-all duration-300 flex items-center justify-center gap-2">
                             <i class="fas fa-play text-blue-400 text-xs"></i>
-                            <span>Test Live Simulator</span>
+                            <span>Try OHE Mast Demo</span>
                         </a>
                         <a href="#portfolio"
                             class="w-full sm:w-auto px-6 py-4 text-slate-400 hover:text-white transition-colors font-medium text-base">
@@ -365,118 +365,117 @@
             </div>
         </div>
 
-        <!-- Interactive Deflection Simulator (Engineering Product Demo) -->
+        <!-- Interactive OHE Mast Deflection Demo (OHE Records / Deflection App) -->
         <section id="simulator" class="py-24 px-6 relative">
             <div class="max-w-7xl mx-auto">
                 <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
                     <div>
                         <div
                             class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-mono font-semibold uppercase mb-3">
-                            <i class="fas fa-flask"></i> Interactive Physics Simulator
+                            <i class="fas fa-ruler-combined"></i> Interactive OHE Mast Demo
                         </div>
                         <h2 class="text-3xl md:text-5xl font-black tracking-tight">
                             Experience <span class="gradient-text">Deflection</span> Live
                         </h2>
                         <p class="text-slate-400 mt-3 text-base md:text-lg max-w-2xl">
-                            Our railway engineering application (<strong class="text-slate-200">Deflection / OHE Records</strong>)
-                            combines device gyroscope &amp; accelerometer sensing with camera photogrammetry to measure
-                            Overhead Equipment (OHE) mast deflection in millimeters, log field asset parameters, and
-                            calculate Traction Sub-Station (TSS) fault distances. Explore the interactive physics
-                            demonstration below:
+                            Preview how <strong class="text-slate-200">Deflection (OHE Records)</strong> computes
+                            Overhead Equipment mast deflection from rail level using device IMU sensors or
+                            photogrammetry (true vertical green reference vs. red mast axis). Drag the mast top or
+                            adjust the controls below:
                         </p>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span class="text-xs font-mono text-slate-500">MODEL: EULER-BERNOULLI BEAM</span>
+                        <span class="text-xs font-mono text-slate-500">FORMULA: &Delta; = H(m) &times; 1000 &times; tan(&theta;)</span>
                     </div>
                 </div>
 
                 <!-- Simulator Container -->
                 <div class="grid lg:grid-cols-3 gap-8 p-6 md:p-8 rounded-3xl glass-card border border-white/10">
 
-                    <!-- Left: Interactive Canvas -->
+                    <!-- Left: Interactive OHE Mast & Photogrammetry Canvas -->
                     <div class="lg:col-span-2 flex flex-col justify-between">
                         <div class="relative">
-                            <div class="flex justify-between items-center mb-3">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
                                 <span class="text-xs font-mono text-slate-400 flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                                    <span>LIVE BEAM DEFLECTION &amp; STRAIN DIAGRAM</span>
+                                    <span>OHE MAST VERTICALITY &amp; PHOTO OVERLAY</span>
                                 </span>
-                                <span class="text-xs font-mono text-slate-500">HOVER MOUSE TO MOVE LOAD</span>
+                                <span class="text-xs font-mono text-slate-500">DRAG MAST TOP TO TILT</span>
                             </div>
-                            <canvas id="beamCanvas" width="700" height="280" class="w-full h-64 md:h-72 block"></canvas>
+                            <canvas id="oheCanvas" width="700" height="290" class="w-full h-64 md:h-72 block cursor-ew-resize touch-none"></canvas>
                         </div>
 
-                        <!-- Sliders -->
+                        <!-- Sliders matching real app inputs -->
                         <div class="grid sm:grid-cols-2 gap-6 mt-6 pt-6 border-t border-slate-800">
                             <div>
                                 <div class="flex justify-between text-xs font-mono mb-2">
-                                    <span class="text-slate-400">APPLIED LOAD (P)</span>
-                                    <span id="loadDisplay" class="text-blue-400 font-bold">15 kN</span>
+                                    <span class="text-slate-400">MAST HEIGHT FROM RAIL (H)</span>
+                                    <span id="mastHeightDisplay" class="text-blue-400 font-bold">6.5 m</span>
                                 </div>
-                                <input id="loadSlider" type="range" min="1" max="40" value="15" step="1"
+                                <input id="mastHeightSlider" type="range" min="4.0" max="12.0" value="6.5" step="0.1"
                                     class="w-full accent-blue-500 cursor-pointer">
                             </div>
                             <div>
                                 <div class="flex justify-between text-xs font-mono mb-2">
-                                    <span class="text-slate-400">SPAN LENGTH (L)</span>
-                                    <span id="spanDisplay" class="text-purple-400 font-bold">12 m</span>
+                                    <span class="text-slate-400">MAST TILT ANGLE (&theta;)</span>
+                                    <span id="mastAngleDisplay" class="text-rose-400 font-bold">+0.45&deg;</span>
                                 </div>
-                                <input id="spanSlider" type="range" min="4" max="25" value="12" step="1"
-                                    class="w-full accent-purple-500 cursor-pointer">
+                                <input id="mastAngleSlider" type="range" min="-2.50" max="2.50" value="0.45" step="0.05"
+                                    class="w-full accent-rose-500 cursor-pointer">
                             </div>
                         </div>
                     </div>
 
-                    <!-- Right: Live Sensor Telemetry Dashboard -->
+                    <!-- Right: Live OHE Mast Telemetry Dashboard -->
                     <div
                         class="bg-slate-950/80 p-6 rounded-2xl border border-white/[0.08] flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-6">
-                                <h4 class="font-bold text-sm tracking-wide uppercase text-slate-300">Sensor Telemetry
+                                <h4 class="font-bold text-sm tracking-wide uppercase text-slate-300">OHE Mast Readout
                                 </h4>
                                 <span
-                                    class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">CALIBRATED</span>
+                                    class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">SENSOR + PHOTO</span>
                             </div>
 
                             <div class="space-y-4">
                                 <div
                                     class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 flex justify-between items-center">
                                     <div>
-                                        <div class="text-[11px] font-mono text-slate-400">MAX DEFLECTION (Y_MAX)</div>
-                                        <div id="liveDeflectionValue" class="text-2xl font-black text-cyan-400">0.00 mm
+                                        <div class="text-[11px] font-mono text-slate-400">CALCULATED DEFLECTION</div>
+                                        <div id="liveDeflectionValue" class="text-2xl font-black text-cyan-400">51.05 mm
                                         </div>
                                     </div>
-                                    <i class="fas fa-arrows-alt-v text-cyan-500/40 text-xl"></i>
+                                    <i class="fas fa-arrows-alt-h text-cyan-500/40 text-xl"></i>
                                 </div>
 
                                 <div
                                     class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 flex justify-between items-center">
                                     <div>
-                                        <div class="text-[11px] font-mono text-slate-400">NATURAL FREQUENCY (F_N)</div>
-                                        <div id="liveFrequencyValue" class="text-2xl font-black text-purple-400">8.2 Hz
+                                        <div class="text-[11px] font-mono text-slate-400">MEASURED ANGLE (&theta;)</div>
+                                        <div id="liveAngleValue" class="text-2xl font-black text-amber-400">0.45&deg;
                                         </div>
                                     </div>
-                                    <i class="fas fa-wave-square text-purple-500/40 text-xl"></i>
+                                    <i class="fas fa-drafting-compass text-amber-500/40 text-xl"></i>
                                 </div>
 
                                 <div
                                     class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 flex justify-between items-center">
                                     <div>
-                                        <div class="text-[11px] font-mono text-slate-400">GYROSCOPE ANGULAR RATE</div>
-                                        <div id="liveGyroValue" class="text-2xl font-black text-emerald-400">
-                                            &plusmn;0.012&deg;/s</div>
+                                        <div class="text-[11px] font-mono text-slate-400">TILT DIRECTION</div>
+                                        <div id="liveDirectionValue" class="text-xl font-black text-emerald-400">
+                                            Track-Side Lean</div>
                                     </div>
-                                    <i class="fas fa-compass text-emerald-500/40 text-xl"></i>
+                                    <i class="fas fa-train text-emerald-500/40 text-xl"></i>
                                 </div>
 
                                 <div
                                     class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 flex justify-between items-center">
                                     <div>
-                                        <div class="text-[11px] font-mono text-slate-400">BENDING STRESS (&sigma;)</div>
-                                        <div id="liveStressValue" class="text-2xl font-black text-pink-400">50.4 MPa
+                                        <div class="text-[11px] font-mono text-slate-400">FIELD CAPTURE FLOW</div>
+                                        <div class="text-sm font-bold text-slate-200 mt-0.5">Volume-Key IMU / Tap Base&rarr;Top
                                         </div>
                                     </div>
-                                    <i class="fas fa-gauge-high text-pink-500/40 text-xl"></i>
+                                    <i class="fas fa-camera text-blue-400/50 text-xl"></i>
                                 </div>
                             </div>
                         </div>

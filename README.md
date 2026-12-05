@@ -12,10 +12,9 @@ Official web platform for **Agasty Enterprises** ([agasty.cloud](https://agasty.
 - **Interactive Motion Visuals**:
   - Embedded 60fps high-definition motion videos showcasing 3D spatial viewports, UI state morphing, abstract cybernetic flows, and kinetic typography.
   - Video progress tracking, sound toggle, clip switching tabs, and fullscreen modal player.
-- **Live Deflection Physics Simulator**:
-  - Real-time interactive Euler-Bernoulli cantilever beam deflection simulator on HTML5 canvas.
-  - Live calculation of maximum deflection ($y_{\text{max}}$ in mm), natural modal frequency ($f_n$ in Hz), simulated gyroscope rate ($\pm^\circ/\text{s}$), and bending stress ($\sigma$ in MPa).
-  - Demonstrates the interactive physics simulation alongside Agasty's **Deflection (OHE Records)** railway engineering application.
+- **Interactive OHE Mast Deflection Demo**:
+  - Real-time HTML5 canvas visualization matching the **Deflection (OHE Records)** Android overlay (true-vertical green reference vs. red mast axis, yellow angle arc, rail level, and 25kV contact wire).
+  - Live calculation using the exact app formula $\Delta = H(\text{m}) \times 1000 \times \tan(\theta)$ in millimeters (`mm`) with interactive mast-top dragging and height/angle controls.
 - **Flagship Portfolio Showcase**:
   - **AutoDoc Studio**: Zero-server-storage AI document automation platform ([autodoc.agasty.cloud](https://autodoc.agasty.cloud)) with Android CSV/Excel bulk PDF engine, biometric e-signing, QR verification, and PDF SHA-256 tamper protection.
   - **Deflection (OHE Records)**: Railway Overhead Equipment (OHE) mast deflection (IMU sensor & camera photogrammetry), 9-type OHE asset parameter logger, TSS fault distance calculator & WhatsApp tripping parser with KPI dashboards, bulk CSV sync, Emergency Quota PDF automations, and organization power delegation.
@@ -36,7 +35,7 @@ Official web platform for **Agasty Enterprises** ([agasty.cloud](https://agasty.
 │   ├── css/
 │   │   └── style.css            # Custom animations, glassmorphism, glowing borders & marquee
 │   ├── js/
-│   │   └── main.js              # Background particle canvas, video reel, physics simulator & estimator
+│   │   └── main.js              # Background particle canvas, video reel, OHE mast demo & estimator
 │   ├── videos/                  # High-definition UI motion graphics loops
 │   │   ├── motion-3d-scroll.mp4
 │   │   ├── motion-ui-states.mp4
