@@ -15,14 +15,13 @@ Official web platform for **Agasty Enterprises** ([agasty.cloud](https://agasty.
 - **Live Deflection Physics Simulator**:
   - Real-time interactive Euler-Bernoulli cantilever beam deflection simulator on HTML5 canvas.
   - Live calculation of maximum deflection ($y_{\text{max}}$ in mm), natural modal frequency ($f_n$ in Hz), simulated gyroscope rate ($\pm^\circ/\text{s}$), and bending stress ($\sigma$ in MPa).
-  - Demonstrates the core algorithms powering Agasty's flagship **Deflection** mobile sensor application.
+  - Demonstrates the interactive physics simulation alongside Agasty's **Deflection (OHE Records)** railway engineering application.
 - **Flagship Portfolio Showcase**:
   - **AutoDoc Studio**: Zero-server-storage AI document automation platform ([autodoc.agasty.cloud](https://autodoc.agasty.cloud)) with Android CSV/Excel bulk PDF engine, biometric e-signing, QR verification, and PDF SHA-256 tamper protection.
-  - **Deflection**: High-precision smartphone structural sensor & modal vibration analytics.
+  - **Deflection (OHE Records)**: Railway Overhead Equipment (OHE) mast deflection (IMU sensor & camera photogrammetry), 9-type OHE asset parameter logger, TSS fault distance calculator & WhatsApp tripping parser with KPI dashboards, bulk CSV sync, Emergency Quota PDF automations, and organization power delegation.
   - **RailBlock**: Critical railway operations & block safety coordination.
   - **Scan The Table**: Contactless QR hospitality SaaS & live table analytics.
   - **RosterLab**: Automated workforce scheduling & shift optimizer.
-  - **OHE Records**: Railway overhead equipment inspection & tripping logs.
 - **Dynamic Scope & Timeline Estimator**:
   - Interactive multi-select widget that estimates architecture delivery timeline and tier based on client requirements.
 - **Unified Brand Experience Across All Legal Pages**:
