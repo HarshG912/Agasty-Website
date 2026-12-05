@@ -17,6 +17,7 @@ Official web platform for **Agasty Enterprises** ([agasty.cloud](https://agasty.
   - Live calculation of maximum deflection ($y_{\text{max}}$ in mm), natural modal frequency ($f_n$ in Hz), simulated gyroscope rate ($\pm^\circ/\text{s}$), and bending stress ($\sigma$ in MPa).
   - Demonstrates the core algorithms powering Agasty's flagship **Deflection** mobile sensor application.
 - **Flagship Portfolio Showcase**:
+  - **AutoDoc Studio**: Zero-server-storage AI document automation platform ([autodoc.agasty.cloud](https://autodoc.agasty.cloud)) with Android CSV/Excel bulk PDF engine, biometric e-signing, QR verification, and PDF SHA-256 tamper protection.
   - **Deflection**: High-precision smartphone structural sensor & modal vibration analytics.
   - **RailBlock**: Critical railway operations & block safety coordination.
   - **Scan The Table**: Contactless QR hospitality SaaS & live table analytics.
@@ -50,6 +51,8 @@ Official web platform for **Agasty Enterprises** ([agasty.cloud](https://agasty.
 │       ├── motion-superx.webp
 │       └── motion-kinetic-type.webp
 ├── index.html                   # Main landing page
+├── AutoDocPrivacy.html          # AutoDoc Studio privacy policy
+├── AutoDocterms.html            # AutoDoc Studio terms of use
 ├── privacy.html                 # Agasty Cloud applications privacy policy
 ├── terms.html                   # RailBlock terms and conditions
 ├── DeflectionPrivacy.html       # OHE Records & Deflection privacy policy
