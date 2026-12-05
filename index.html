@@ -45,7 +45,7 @@
 
     <!-- FontAwesome & Custom CSS -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-    <link href="assets/css/style.css" rel="stylesheet">
+    <link href="assets/css/style.css?v=20261205b" rel="stylesheet">
 
     <!-- Immediate Inline Form Modal Controller -->
     <script>
@@ -400,9 +400,15 @@
                                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                                     <span>OHE MAST VERTICALITY &amp; PHOTO OVERLAY</span>
                                 </span>
-                                <span class="text-xs font-mono text-slate-500">DRAG MAST TOP TO TILT</span>
+                                <div class="flex items-center gap-2.5">
+                                    <button id="oheLiveToggle" type="button"
+                                        class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono font-semibold hover:bg-emerald-500/25 transition">
+                                        LIVE SIM: ON
+                                    </button>
+                                    <span class="text-xs font-mono text-slate-500 hidden sm:inline">DRAG MAST TOP TO TILT</span>
+                                </div>
                             </div>
-                            <canvas id="oheCanvas" width="700" height="290" class="w-full h-64 md:h-72 block cursor-ew-resize touch-none"></canvas>
+                            <canvas id="oheCanvas" width="760" height="360" class="w-full h-72 md:h-[360px] block cursor-ew-resize touch-none"></canvas>
                         </div>
 
                         <!-- Sliders matching real app inputs -->
@@ -1427,7 +1433,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="assets/js/main.js"></script>
+    <script src="assets/js/main.js?v=20261205b"></script>
 </body>
 
 </html>
